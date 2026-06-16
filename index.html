@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Consulta de Fundos por Cliente</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0e1117; --bg2:#161b25; --bg3:#1c2333;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+  --gold:#f5c842; --amber:#e0ac2c;
+  --text:#e8eaf0; --text2:#8b93a7; --text3:#555e72;
+  --card-bg:#161b25; --card-border:rgba(255,255,255,0.07);
+  --input-bg:#1c2333; --input-border:rgba(255,255,255,0.13);
+  --green:#2ecc71; --green-bg:rgba(46,204,113,0.12);
+  --red:#e74c3c; --red-bg:rgba(231,76,60,0.12);
+  --blue:#4a9eff;
+}
+body.light {
+  --bg:#f5f7fa; --bg2:#ffffff; --bg3:#eef2f5;
+  --border:rgba(0,0,0,0.08); --border2:rgba(0,0,0,0.12);
+  --gold:#b8860b; --amber:#c47d00;
+  --text:#1a1a2e; --text2:#2d3a4e; --text3:#5a6e8a;
+  --card-bg:#ffffff; --card-border:rgba(0,0,0,0.08);
+  --input-bg:#f7f9fc; --input-border:rgba(0,0,0,0.12);
+  --green:#27ae60; --green-bg:rgba(39,174,96,0.1);
+  --red:#e74c3c; --red-bg:rgba(231,76,60,0.1);
+  --blue:#1565c0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background .2s,color .2s;}
+
+/* ==================== TOPBAR ==================== */
+.hub-topbar{
+  --bg-topbar:#141720; --border-topbar:#2a2e3f; --text-topbar:#e1e3ef;
+  --text2-topbar:#9a9eb8; --text3-topbar:#5c6080; --gold-topbar:#f5c842; --amber-topbar:#e0ac2c;
+  font-family:'DM Sans',sans-serif;
+  background:var(--bg-topbar); border-bottom:1px solid var(--border-topbar);
+  height:52px; display:flex; align-items:center; justify-content:space-between;
+  padding:0 1rem; gap:12px; position:sticky; top:0; z-index:200;
+}
+body.light .hub-topbar{--bg-topbar:#ffffff;--border-topbar:#d4d8e2;--text-topbar:#1a1d2e;--text2-topbar:#4a4f6a;--text3-topbar:#8a90a8;--gold-topbar:#b8860b;--amber-topbar:#c47d00;}
+.hub-topbar-left,.hub-topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+.hub-topbar-center{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
+.hub-pbf-badge{background:var(--gold-topbar);padding:0 12px;height:30px;border-radius:40px;display:flex;align-items:center;font-size:12px;font-weight:800;color:#000;letter-spacing:.5px;}
+.hub-topbar-title{font-size:14px;font-weight:600;color:var(--text-topbar);white-space:nowrap;}
+.hub-back-btn,.hub-newtab-btn{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--border-topbar);border-radius:8px;color:var(--text2-topbar);font-family:inherit;font-size:12px;font-weight:500;padding:5px 10px;cursor:pointer;transition:.2s;white-space:nowrap;}
+.hub-back-btn:hover,.hub-newtab-btn:hover{border-color:var(--amber-topbar);color:var(--gold-topbar);}
+.hub-back-btn .material-symbols-outlined,.hub-newtab-btn .material-symbols-outlined{font-size:16px;}
+.hub-active-tool{font-size:15px;font-weight:700;color:var(--gold-topbar);white-space:nowrap;}
+.hub-clock{font-size:11px;color:var(--text3-topbar);font-variant-numeric:tabular-nums;background:var(--bg-topbar);padding:4px 10px;border-radius:30px;border:1px solid var(--border-topbar);}
+.hub-theme-btn{background:var(--bg-topbar);border:1px solid var(--border-topbar);border-radius:30px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:border-color .2s;flex-shrink:0;}
+.hub-theme-btn:hover{border-color:var(--gold-topbar);}
+.material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:20px;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;direction:ltr;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;}
+@media(max-width:600px){
+  .hub-back-btn span:not(.material-symbols-outlined),.hub-newtab-btn span:not(.material-symbols-outlined){display:none;}
+  .hub-back-btn,.hub-newtab-btn{padding:5px 8px;}
+  .hub-active-tool{font-size:13px;max-width:140px;overflow:hidden;text-overflow:ellipsis;}
+  .hub-clock{font-size:10px;padding:4px 6px;}
+}
+@media(max-width:480px){.hub-topbar-title{display:none;}.hub-topbar-center{position:static;transform:none;margin:0 auto;}}
+/* ==================== FIM TOPBAR ==================== */
+
+.main{max-width:1100px;margin:0 auto;padding:1.5rem;}
+.card{background:var(--card-bg);border:1px solid var(--card-border);border-radius:16px;padding:1.4rem;margin-bottom:1.2rem;transition:background .2s,border .2s;}
+.card-title{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+
+/* Upload row */
+.upload-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;margin-bottom:1.2rem;}
+.upload-slot{flex:1;min-width:220px;display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card-bg);border:1px solid var(--card-border);border-radius:12px;flex-wrap:wrap;}
+.upload-slot-label{font-size:.72rem;color:var(--text3);width:100%;font-weight:600;}
+.status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:20px;font-size:.69rem;font-weight:600;background:var(--bg3);color:var(--text3);border:1px solid var(--card-border);transition:all .3s;}
+.status-badge.ok{background:var(--green-bg);color:var(--green);border-color:rgba(46,204,113,.3);}
+.status-badge.err{background:var(--red-bg);color:var(--red);border-color:rgba(231,76,60,.3);}
+.btn-load{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:8px;font-size:.72rem;font-weight:600;cursor:pointer;border:1px solid rgba(245,200,66,.4);background:rgba(245,200,66,.08);color:var(--gold);font-family:inherit;transition:all .15s;margin-left:auto;}
+.btn-load:hover{background:rgba(245,200,66,.18);}
+.btn-clr{display:inline-flex;align-items:center;gap:4px;padding:5px 10px;border-radius:8px;font-size:.72rem;font-weight:600;cursor:pointer;border:1px solid rgba(180,80,80,.4);background:rgba(180,80,80,.08);color:#e07070;font-family:inherit;transition:all .15s;}
+.btn-clr:hover{background:rgba(180,80,80,.18);}
+
+/* Search area */
+.search-section{display:flex;gap:10px;align-items:stretch;margin-bottom:1.2rem;}
+.search-input-wrap{flex:1;position:relative;}
+.search-input{width:100%;background:var(--input-bg);border:1.5px solid var(--input-border);border-radius:12px;padding:12px 44px 12px 16px;font-size:.95rem;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border .2s;}
+.search-input:focus{border-color:var(--amber);}
+.search-input::placeholder{color:var(--text3);}
+.search-clear{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;padding:4px;border-radius:50%;transition:.2s;display:none;}
+.search-clear:hover{color:var(--gold);}
+.btn-buscar{padding:0 22px;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;background:linear-gradient(135deg,var(--amber),var(--gold));color:#000;font-family:inherit;transition:opacity .2s;white-space:nowrap;}
+.btn-buscar:hover{opacity:.88;}
+.btn-buscar:disabled{opacity:.4;cursor:not-allowed;}
+
+/* Autocomplete */
+.autocomplete-box{position:absolute;top:calc(100% + 5px);left:0;right:0;background:var(--card-bg);border:1px solid var(--border2);border-radius:12px;max-height:260px;overflow-y:auto;z-index:100;box-shadow:0 8px 24px rgba(0,0,0,.45);display:none;}
+.ac-item{padding:9px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:.84rem;color:var(--text2);transition:background .1s;}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:hover,.ac-item.active{background:var(--bg3);color:var(--text);}
+.ac-item mark{background:rgba(245,200,66,.25);color:var(--gold);border-radius:3px;font-style:normal;}
+.ac-count{font-size:.68rem;color:var(--text3);margin-left:6px;}
+
+/* Result */
+.result-header-row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);}
+.result-fundo-name{font-size:1rem;font-weight:700;color:var(--gold);line-height:1.3;flex:1;}
+.result-count-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:.72rem;font-weight:700;background:rgba(245,200,66,.1);border:1px solid rgba(245,200,66,.3);color:var(--gold);white-space:nowrap;}
+.btn-export{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:8px;font-size:.75rem;font-weight:700;cursor:pointer;border:1px solid rgba(46,204,113,.4);background:rgba(46,204,113,.08);color:var(--green);font-family:inherit;transition:all .15s;white-space:nowrap;}
+.btn-export:hover{background:rgba(46,204,113,.18);}
+
+/* Table */
+.scroll-table{overflow-x:auto;border-radius:10px;border:1px solid var(--border);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{background:var(--bg3);color:var(--text3);font-size:10px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;padding:10px 14px;text-align:left;position:sticky;top:0;z-index:1;white-space:nowrap;}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle;color:var(--text);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+body.light tr:hover td{background:rgba(0,0,0,.02);}
+.client-name{font-weight:600;font-size:.88rem;color:var(--text);}
+.client-id{font-size:.72rem;color:var(--text3);font-family:'DM Mono',monospace;margin-top:2px;}
+.row-num{font-size:.75rem;color:var(--text3);font-family:'DM Mono',monospace;text-align:center;}
+
+/* Empty / hint */
+.empty-hint{text-align:center;padding:3rem 1rem;color:var(--text3);}
+.empty-hint .hint-icon{font-size:2rem;margin-bottom:.7rem;}
+.empty-hint .hint-title{font-size:.9rem;font-weight:600;color:var(--text2);margin-bottom:.4rem;}
+.empty-hint .hint-sub{font-size:.78rem;line-height:1.55;}
+
+.footer{text-align:center;font-size:11px;color:var(--text3);padding:1.5rem;border-top:1px solid var(--border);margin-top:.5rem;}
+@media(max-width:640px){.main{padding:1rem;}.search-section{flex-direction:column;}.btn-buscar{padding:12px;}}
+</style>
+</head>
+<body>
+
+<!-- ==================== TOPBAR ==================== -->
+<div class="hub-topbar">
+  <div class="hub-topbar-left">
+    <div class="hub-pbf-badge">PBF</div>
+    <span class="hub-topbar-title">Hub Financeiro</span>
+    <button class="hub-back-btn" id="hubBackBtn">
+      <span class="material-symbols-outlined">arrow_back</span>
+      <span>Voltar ao início</span>
+    </button>
+  </div>
+  <div class="hub-topbar-center">
+    <span class="hub-active-tool">Consulta — Fundos por Cliente</span>
+  </div>
+  <div class="hub-topbar-right">
+    <button class="hub-newtab-btn" id="hubNewTabBtn">
+      <span class="material-symbols-outlined">open_in_new</span>
+      <span>Nova aba</span>
+    </button>
+    <span class="hub-clock" id="hubClock"></span>
+    <button class="hub-theme-btn" id="hubThemeBtn">🌙</button>
+  </div>
+</div>
+<!-- ==================== FIM TOPBAR ==================== -->
+
+<main class="main">
+
+  <!-- Upload row -->
+  <div class="upload-row">
+    <!-- Relatório Posições -->
+    <div class="upload-slot">
+      <span class="upload-slot-label">📊 Relatório Posições (aba fundos_investimentos)</span>
+      <input type="file" id="fileInputPosicoes" accept=".xlsx,.xls" style="display:none">
+      <span class="status-badge" id="statusPosicoes">Aguardando arquivo…</span>
+      <button class="btn-load" id="btnLoadPosicoes">Carregar Excel</button>
+      <button class="btn-clr" id="btnClrPosicoes">✕ Limpar</button>
+    </div>
+    <!-- Base Clientes -->
+    <div class="upload-slot">
+      <span class="upload-slot-label">👥 Base de Clientes (código + nome)</span>
+      <input type="file" id="fileInputClientes" accept=".xlsx,.xls" style="display:none">
+      <span class="status-badge" id="statusClientes">Aguardando arquivo…</span>
+      <button class="btn-load" id="btnLoadClientes">Carregar Excel</button>
+      <button class="btn-clr" id="btnClrClientes">✕ Limpar</button>
+    </div>
+  </div>
+
+  <!-- Card principal -->
+  <div class="card">
+    <div class="card-title">
+      <span>🔍 Buscar fundo</span>
+      <span id="resumoBase" style="font-size:.7rem;color:var(--text3);font-weight:400;"></span>
+    </div>
+
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-input-wrap">
+        <input type="text" class="search-input" id="searchInput"
+          placeholder="Digite o nome do fundo (mín. 2 letras)…"
+          autocomplete="off" autocorrect="off" spellcheck="false">
+        <button class="search-clear" id="searchClear">✕</button>
+        <div class="autocomplete-box" id="autocompleteBox"></div>
+      </div>
+      <button class="btn-buscar" id="btnBuscar">Buscar</button>
+    </div>
+
+    <!-- Result / hint -->
+    <div id="resultArea">
+      <div class="empty-hint">
+        <div class="hint-icon">📂</div>
+        <div class="hint-title">Carregue os dois arquivos para começar</div>
+        <div class="hint-sub">
+          1. Relatório Posições → aba <strong>fundos_investimentos</strong> (colunas <strong>ClientId</strong> e <strong>Asset</strong>)<br>
+          2. Base de Clientes → qualquer aba com colunas de código e nome<br>
+          Depois digite o nome do fundo e pressione Enter ou clique em Buscar.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">📈 Consulta de fundos por cliente — dados lidos localmente, nenhum arquivo é enviado a servidores</div>
+</main>
+
+<script>
+// ── TOPBAR ──────────────────────────────────────────────────────────────────
+function updateClock() {
+  const el = document.getElementById('hubClock'); if (!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short',year:'numeric'})
+    + ' · ' + now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+updateClock(); setInterval(updateClock, 1000);
+
+(function initTheme() {
+  const btn = document.getElementById('hubThemeBtn');
+  if (localStorage.getItem('theme') === 'light') { document.body.classList.add('light'); btn.textContent = '☀️'; }
+  btn.addEventListener('click', () => {
+    const l = document.body.classList.toggle('light');
+    btn.textContent = l ? '☀️' : '🌙';
+    localStorage.setItem('theme', l ? 'light' : 'dark');
+  });
+})();
+
+document.getElementById('hubBackBtn')?.addEventListener('click', () => {
+  if (window.self !== window.top) window.parent.postMessage({action:'hubNavigate',target:'home'},'*');
+  else window.location.href = 'https://pabloads2020-lang.github.io/Dashboard-Ferramentas-Integradas/';
+});
+document.getElementById('hubNewTabBtn')?.addEventListener('click', () => window.open(window.location.href,'_blank'));
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+// fundoData: Map<fundoNome (upper), Set<clientId>>
+let fundoData   = new Map();   // fundo → Set(clientIds)
+let clientNames = {};          // id → nome
+let allFundos   = [];          // lista ordenada de nomes de fundos
+
+function escHtml(s) {
+  return String(s||'').replace(/[&<>"]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+}
+function norm(s) {
+  return String(s||'').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
+}
+
+function updateResumo() {
+  const el = document.getElementById('resumoBase');
+  if (!fundoData.size) { el.textContent = ''; return; }
+  const nClients = new Set([...fundoData.values()].flatMap(s=>[...s])).size;
+  el.textContent = `${fundoData.size.toLocaleString('pt-BR')} fundos · ${nClients.toLocaleString('pt-BR')} clientes únicos`;
+}
+
+function setStatus(id, text, cls) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = 'status-badge' + (cls ? ' ' + cls : '');
+}
+
+// ── LOAD POSIÇÕES ────────────────────────────────────────────────────────────
+function loadPosicoes(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      // Tenta aba exata, senão procura case-insensitive
+      let sheetName = wb.SheetNames.find(n => n.toLowerCase() === 'fundos_investimentos')
+                   || wb.SheetNames.find(n => n.toLowerCase().includes('fundo'));
+      if (!sheetName) sheetName = wb.SheetNames[0];
+
+      const ws   = wb.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+      if (!rows || rows.length < 2) throw new Error('Planilha vazia ou sem dados.');
+
+      const headers = rows[0].map(c => norm(String(c)));
+      const idxClient = headers.findIndex(h => h.includes('CLIENTID') || h === 'CLIENT' || h.includes('CLIENTE'));
+      const idxAsset  = headers.findIndex(h => h === 'ASSET' || h.includes('FUNDO') || h.includes('ATIVO'));
+
+      if (idxClient < 0 || idxAsset < 0)
+        throw new Error(`Colunas ClientId e Asset não encontradas.\nCabeçalhos detectados: ${rows[0].join(', ')}`);
+
+      fundoData.clear();
+      let total = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const row    = rows[i];
+        const client = String(row[idxClient]||'').trim();
+        const asset  = String(row[idxAsset]||'').trim();
+        if (!client || !asset) continue;
+        const key = asset; // preserva capitalização original para exibição
+        if (!fundoData.has(key)) fundoData.set(key, new Set());
+        fundoData.get(key).add(client);
+        total++;
+      }
+
+      // Rebuild sorted list usando nome original
+      allFundos = [...fundoData.keys()].sort((a,b) => a.localeCompare(b,'pt-BR'));
+
+      const nFundos = fundoData.size;
+      const nClients = new Set([...fundoData.values()].flatMap(s=>[...s])).size;
+      setStatus('statusPosicoes', `✓ ${file.name} — ${nFundos} fundos · ${nClients} clientes · aba: ${sheetName}`, 'ok');
+      updateResumo();
+      updateHint();
+    } catch(err) {
+      setStatus('statusPosicoes', '✗ Erro: ' + err.message, 'err');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ── LOAD CLIENTES ────────────────────────────────────────────────────────────
+function loadClientes(file) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+      if (!rows || rows.length < 2) throw new Error('Planilha vazia.');
+
+      const headers = rows[0].map(c => norm(String(c)));
+      let colCod  = headers.findIndex(h => /COD|CLIENT|CODIGO|CODE/.test(h));
+      let colNome = headers.findIndex(h => /NOME|NAME|RAZAO|RAZÃO/.test(h));
+
+      // Fallback: primeiras duas colunas
+      if (colCod < 0)  colCod  = 0;
+      if (colNome < 0) colNome = 1;
+
+      clientNames = {};
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        const cod = row[colCod];
+        if (!cod && cod !== 0) continue;
+        const key = (typeof cod === 'number' ? Math.round(cod) : cod).toString().trim();
+        clientNames[key] = (row[colNome]||'').toString().trim();
+      }
+      const count = Object.keys(clientNames).length;
+      setStatus('statusClientes', `✓ ${file.name} — ${count} clientes`, 'ok');
+    } catch(err) {
+      setStatus('statusClientes', '✗ Erro: ' + err.message, 'err');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+// ── CLEAR ────────────────────────────────────────────────────────────────────
+document.getElementById('btnLoadPosicoes').addEventListener('click', () => document.getElementById('fileInputPosicoes').click());
+document.getElementById('btnLoadClientes').addEventListener('click', () => document.getElementById('fileInputClientes').click());
+document.getElementById('fileInputPosicoes').addEventListener('change', e => { if(e.target.files[0]) loadPosicoes(e.target.files[0]); });
+document.getElementById('fileInputClientes').addEventListener('change', e => { if(e.target.files[0]) loadClientes(e.target.files[0]); });
+
+document.getElementById('btnClrPosicoes').addEventListener('click', () => {
+  fundoData.clear(); allFundos = [];
+  document.getElementById('fileInputPosicoes').value = '';
+  setStatus('statusPosicoes', 'Aguardando arquivo…', '');
+  updateResumo(); clearResult();
+});
+document.getElementById('btnClrClientes').addEventListener('click', () => {
+  clientNames = {};
+  document.getElementById('fileInputClientes').value = '';
+  setStatus('statusClientes', 'Aguardando arquivo…', '');
+});
+
+// ── AUTOCOMPLETE ─────────────────────────────────────────────────────────────
+const searchInput   = document.getElementById('searchInput');
+const searchClear   = document.getElementById('searchClear');
+const autocompleteBox = document.getElementById('autocompleteBox');
+let acFocus = -1;
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.trim();
+  searchClear.style.display = q ? 'flex' : 'none';
+  acFocus = -1;
+  if (q.length < 2 || !allFundos.length) { autocompleteBox.style.display = 'none'; return; }
+  const qn = norm(q);
+  const matches = allFundos.filter(f => norm(f).includes(qn)).slice(0, 40);
+  if (!matches.length) { autocompleteBox.style.display = 'none'; return; }
+  autocompleteBox.innerHTML = matches.map((f,i) => {
+    const hn = norm(f);
+    const idx = hn.indexOf(qn);
+    const highlighted = idx < 0 ? escHtml(f)
+      : escHtml(f.slice(0,idx)) + '<mark>' + escHtml(f.slice(idx,idx+q.length)) + '</mark>' + escHtml(f.slice(idx+q.length));
+    const cnt = fundoData.get(f)?.size || 0;
+    return `<div class="ac-item" data-idx="${i}" data-fundo="${escHtml(f)}">${highlighted}<span class="ac-count">${cnt} cliente${cnt!==1?'s':''}</span></div>`;
+  }).join('');
+  autocompleteBox.style.display = 'block';
+  autocompleteBox.querySelectorAll('.ac-item').forEach(el => {
+    el.addEventListener('mousedown', e => {
+      e.preventDefault();
+      searchInput.value = el.dataset.fundo;
+      autocompleteBox.style.display = 'none';
+      searchClear.style.display = 'flex';
+      buscar(el.dataset.fundo);
+    });
+  });
+});
+
+function setAcFocus(items, idx) {
+  items.forEach((el, i) => el.classList.toggle('active', i === idx));
+  if (items[idx]) {
+    items[idx].scrollIntoView({block:'nearest'});
+    searchInput.value = items[idx].dataset.fundo;
+    searchClear.style.display = 'flex';
+  }
+}
+
+searchInput.addEventListener('keydown', e => {
+  const items = autocompleteBox.querySelectorAll('.ac-item');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    acFocus = acFocus < items.length - 1 ? acFocus + 1 : 0;
+    setAcFocus(items, acFocus);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    acFocus = acFocus > 0 ? acFocus - 1 : items.length - 1;
+    setAcFocus(items, acFocus);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (acFocus >= 0 && items[acFocus]) {
+      const f = items[acFocus].dataset.fundo;
+      searchInput.value = f; autocompleteBox.style.display = 'none';
+      searchClear.style.display = 'flex'; acFocus = -1;
+      buscar(f);
+    } else {
+      autocompleteBox.style.display = 'none';
+      buscar(searchInput.value.trim());
+    }
+  } else if (e.key === 'Escape') {
+    autocompleteBox.style.display = 'none'; acFocus = -1;
+  }
+});
+
+document.addEventListener('click', e => {
+  if (!searchInput.contains(e.target) && !autocompleteBox.contains(e.target))
+    autocompleteBox.style.display = 'none';
+});
+
+searchClear.addEventListener('click', () => {
+  searchInput.value = ''; searchClear.style.display = 'none';
+  autocompleteBox.style.display = 'none';
+  clearResult(); searchInput.focus();
+});
+
+document.getElementById('btnBuscar').addEventListener('click', () => buscar(searchInput.value.trim()));
+
+// ── BUSCAR ───────────────────────────────────────────────────────────────────
+function buscar(query) {
+  if (!query) return;
+  if (!fundoData.size) {
+    renderHint('⚠️', 'Carregue o Relatório Posições primeiro', 'O arquivo ainda não foi carregado.');
+    return;
+  }
+
+  // Exact match first, then fuzzy
+  let fundo = null;
+  const qn = norm(query);
+
+  // Exact (case-insensitive)
+  fundo = allFundos.find(f => norm(f) === qn);
+  // Starts with
+  if (!fundo) fundo = allFundos.find(f => norm(f).startsWith(qn));
+  // Contains
+  if (!fundo) fundo = allFundos.find(f => norm(f).includes(qn));
+
+  if (!fundo) {
+    renderHint('🔍', `Nenhum fundo encontrado para "${query}"`, 'Tente um trecho do nome. A busca ignora acentos e maiúsculas/minúsculas.');
+    return;
+  }
+
+  const clientIds = [...(fundoData.get(fundo) || [])].sort((a,b) => {
+    const na = clientNames[a] || a;
+    const nb = clientNames[b] || b;
+    return na.localeCompare(nb, 'pt-BR');
+  });
+
+  renderResult(fundo, clientIds);
+}
+
+function getClientDisplay(id) {
+  const nome = clientNames[id];
+  return nome
+    ? `<div class="client-name">${escHtml(nome)}</div><div class="client-id">#${escHtml(id)}</div>`
+    : `<div class="client-name">${escHtml(id)}</div>`;
+}
+
+function renderResult(fundo, clientIds) {
+  const area = document.getElementById('resultArea');
+  const rows = clientIds.map((id, i) => `
+    <tr>
+      <td class="row-num">${i+1}</td>
+      <td>${getClientDisplay(id)}</td>
+    </tr>`).join('');
+
+  lastExportData = {fundo, clientIds};
+  area.innerHTML = `
+    <div class="result-header-row">
+      <div class="result-fundo-name">${escHtml(fundo)}</div>
+      <div class="result-count-pill">👤 ${clientIds.length} cliente${clientIds.length!==1?'s':''}</div>
+      <button class="btn-export" id="btnExport">⬇ Exportar Excel</button>
+    </div>
+    ${clientIds.length === 0
+      ? '<div class="empty-hint"><div class="hint-icon">🤷</div><div class="hint-title">Nenhum cliente encontrado para este fundo.</div></div>'
+      : `<div class="scroll-table">
+          <table>
+            <thead><tr><th style="width:40px">#</th><th>Cliente</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>`
+    }
+  `;
+  document.getElementById('btnExport')?.addEventListener('click', () => {
+    if (lastExportData) exportarExcel(lastExportData.fundo, lastExportData.clientIds);
+  });
+}
+
+function clearResult() {
+  updateHint();
+}
+
+// ── EXPORTAR EXCEL ───────────────────────────────────────────────────────────
+let lastExportData = null; // {fundo, clientIds}
+
+function exportarExcel(fundo, clientIds) {
+  const wsData = [['Código', 'Nome do Cliente', 'Fundo', 'Situação']];
+  clientIds.forEach(id => {
+    wsData.push([
+      id,
+      clientNames[id] || '',
+      fundo,
+      'Ativo'
+    ]);
+  });
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+  // Column widths
+  ws['!cols'] = [
+    {wch: 14},
+    {wch: 40},
+    {wch: 50},
+    {wch: 14}
+  ];
+
+  // Header style (SheetJS CE — basic)
+  const headerRange = XLSX.utils.decode_range('A1:D1');
+  for (let c = headerRange.s.c; c <= headerRange.e.c; c++) {
+    const addr = XLSX.utils.encode_cell({r: 0, c});
+    if (!ws[addr]) continue;
+    ws[addr].s = { font: { bold: true } };
+  }
+
+  XLSX.utils.book_append_sheet(wb, ws, 'Resultado');
+  const nomeFundo = fundo.replace(/[\/:*?"<>|]/g, '_').slice(0, 50);
+  XLSX.writeFile(wb, `Clientes_${nomeFundo}.xlsx`);
+}
+
+function renderHint(icon, title, sub) {
+  document.getElementById('resultArea').innerHTML = `
+    <div class="empty-hint">
+      <div class="hint-icon">${icon}</div>
+      <div class="hint-title">${escHtml(title)}</div>
+      <div class="hint-sub">${escHtml(sub)}</div>
+    </div>`;
+}
+
+function updateHint() {
+  if (!fundoData.size) {
+    renderHint('📂', 'Carregue os dois arquivos para começar',
+      '1. Relatório Posições → aba fundos_investimentos (colunas ClientId e Asset)\n2. Base de Clientes → colunas de código e nome\nDepois digite o nome do fundo e pressione Enter.');
+  } else {
+    renderHint('🔍', 'Digite o nome do fundo acima',
+      `Base carregada com ${allFundos.length} fundos. Use as setas ↑↓ para navegar nas sugestões.`);
+  }
+}
+</script>
+</body>
+</html>
