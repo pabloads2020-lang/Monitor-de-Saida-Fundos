@@ -10,12 +10,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg:#0e1117; --bg2:#161b25; --bg3:#1c2333;
-  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+  --bg:#07080B; --bg2:#0D0F14; --bg3:#12151C;
+  --border:rgba(255,255,255,0.08); --border2:rgba(255,255,255,0.18);
   --gold:#f5c842; --amber:#e0ac2c;
-  --text:#e8eaf0; --text2:#8b93a7; --text3:#555e72;
-  --card-bg:#161b25; --card-border:rgba(255,255,255,0.07);
-  --input-bg:#1c2333; --input-border:rgba(255,255,255,0.13);
+  --text:#F5F6F8; --text2:#9CA1AC; --text3:#767C8A;
+  --card-bg:#0D0F14; --card-border:rgba(255,255,255,0.08);
+  --input-bg:#12151C; --input-border:rgba(255,255,255,0.1);
   --green:#2ecc71; --green-bg:rgba(46,204,113,0.12);
   --red:#e74c3c; --red-bg:rgba(231,76,60,0.12);
   --blue:#4a9eff;
@@ -39,11 +39,13 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
   --bg-topbar:#141720; --border-topbar:#2a2e3f; --text-topbar:#e1e3ef;
   --text2-topbar:#9a9eb8; --text3-topbar:#5c6080; --gold-topbar:#f5c842; --amber-topbar:#e0ac2c;
   font-family:'DM Sans',sans-serif;
-  background:var(--bg-topbar); border-bottom:1px solid var(--border-topbar);
+  background:rgba(20,23,32,.3); border-bottom:1px solid rgba(255,255,255,.14);
+  box-shadow:0 4px 16px -8px rgba(0,0,0,0.4), inset 0 -1px 0 rgba(255,255,255,.05);
   height:52px; display:flex; align-items:center; justify-content:space-between;
   padding:0 1rem; gap:12px; position:sticky; top:0; z-index:200;
+  backdrop-filter:blur(8px) saturate(200%); -webkit-backdrop-filter:blur(8px) saturate(200%);
 }
-body.light .hub-topbar{--bg-topbar:#ffffff;--border-topbar:#d4d8e2;--text-topbar:#1a1d2e;--text2-topbar:#4a4f6a;--text3-topbar:#8a90a8;--gold-topbar:#b8860b;--amber-topbar:#c47d00;}
+body.light .hub-topbar{--bg-topbar:#ffffff;--border-topbar:#d4d8e2;--text-topbar:#1a1d2e;--text2-topbar:#4a4f6a;--text3-topbar:#8a90a8;--gold-topbar:#b8860b;--amber-topbar:#c47d00;background:#ffffff;border-bottom:1px solid #d4d8e2;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;}
 .hub-topbar-left,.hub-topbar-right{display:flex;align-items:center;gap:8px;flex-shrink:0;}
 .hub-topbar-center{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
 .hub-pbf-badge{background:var(--gold-topbar);padding:0 12px;height:30px;border-radius:40px;display:flex;align-items:center;font-size:12px;font-weight:800;color:#000;letter-spacing:.5px;}
@@ -89,8 +91,8 @@ body.light .hub-topbar{--bg-topbar:#ffffff;--border-topbar:#d4d8e2;--text-topbar
 .search-input::placeholder{color:var(--text3);}
 .search-clear{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;padding:4px;border-radius:50%;transition:.2s;display:none;}
 .search-clear:hover{color:var(--gold);}
-.btn-buscar{padding:0 22px;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;border:none;background:linear-gradient(135deg,var(--amber),var(--gold));color:#000;font-family:inherit;transition:opacity .2s;white-space:nowrap;}
-.btn-buscar:hover{opacity:.88;}
+.btn-buscar{padding:0 22px;border-radius:12px;font-size:.88rem;font-weight:700;cursor:pointer;border:1px solid rgba(245,200,66,.45);background:rgba(245,200,66,.12);color:var(--gold);font-family:inherit;transition:all .15s;white-space:nowrap;}
+.btn-buscar:hover{background:rgba(245,200,66,.2);border-color:rgba(245,200,66,.7);}
 .btn-buscar:disabled{opacity:.4;cursor:not-allowed;}
 
 /* Autocomplete */
@@ -162,7 +164,7 @@ body.light tr:hover td{background:rgba(0,0,0,.02);}
   <div class="upload-row">
     <!-- Relatório Posições -->
     <div class="upload-slot">
-      <span class="upload-slot-label">📊 Relatório Posições (aba fundos_investimentos)</span>
+      <span class="upload-slot-label">Relatório Posições (aba fundos_investimentos)</span>
       <input type="file" id="fileInputPosicoes" accept=".xlsx,.xls" style="display:none">
       <span class="status-badge" id="statusPosicoes">Aguardando arquivo…</span>
       <button class="btn-load" id="btnLoadPosicoes">Carregar Excel</button>
@@ -170,7 +172,7 @@ body.light tr:hover td{background:rgba(0,0,0,.02);}
     </div>
     <!-- Base Clientes -->
     <div class="upload-slot">
-      <span class="upload-slot-label">👥 Base de Clientes (código + nome)</span>
+      <span class="upload-slot-label">Base de Clientes (código + nome)</span>
       <input type="file" id="fileInputClientes" accept=".xlsx,.xls" style="display:none">
       <span class="status-badge" id="statusClientes">Aguardando arquivo…</span>
       <button class="btn-load" id="btnLoadClientes">Carregar Excel</button>
@@ -181,7 +183,7 @@ body.light tr:hover td{background:rgba(0,0,0,.02);}
   <!-- Card principal -->
   <div class="card">
     <div class="card-title">
-      <span>🔍 Buscar fundo</span>
+      <span>Buscar fundo</span>
       <span id="resumoBase" style="font-size:.7rem;color:var(--text3);font-weight:400;"></span>
     </div>
 
@@ -200,7 +202,7 @@ body.light tr:hover td{background:rgba(0,0,0,.02);}
     <!-- Result / hint -->
     <div id="resultArea">
       <div class="empty-hint">
-        <div class="hint-icon">📂</div>
+        <div class="hint-icon"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg></div>
         <div class="hint-title">Carregue os dois arquivos para começar</div>
         <div class="hint-sub">
           1. Relatório Posições → aba <strong>fundos_investimentos</strong> (colunas <strong>ClientId</strong> e <strong>Asset</strong>)<br>
@@ -211,7 +213,7 @@ body.light tr:hover td{background:rgba(0,0,0,.02);}
     </div>
   </div>
 
-  <div class="footer">📈 Consulta de fundos por cliente — dados lidos localmente, nenhum arquivo é enviado a servidores</div>
+  <div class="footer">Consulta de fundos por cliente — dados lidos localmente, nenhum arquivo é enviado a servidores</div>
 </main>
 
 <script>
@@ -236,7 +238,7 @@ updateClock(); setInterval(updateClock, 1000);
 
 document.getElementById('hubBackBtn')?.addEventListener('click', () => {
   if (window.self !== window.top) window.parent.postMessage({action:'hubNavigate',target:'home'},'*');
-  else window.location.href = 'https://pabloads2020-lang.github.io/Dashboard-Ferramentas-Integradas/';
+  else window.location.href = 'https://pabloads2020-lang.github.io/Dashboard-Ferramentas-Integradas/dashboard.html';
 });
 document.getElementById('hubNewTabBtn')?.addEventListener('click', () => window.open(window.location.href,'_blank'));
 
@@ -455,7 +457,7 @@ document.getElementById('btnBuscar').addEventListener('click', () => buscar(sear
 function buscar(query) {
   if (!query) return;
   if (!fundoData.size) {
-    renderHint('⚠️', 'Carregue o Relatório Posições primeiro', 'O arquivo ainda não foi carregado.');
+    renderHint('<svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>', 'Carregue o Relatório Posições primeiro', 'O arquivo ainda não foi carregado.');
     return;
   }
 
@@ -471,7 +473,7 @@ function buscar(query) {
   if (!fundo) fundo = allFundos.find(f => norm(f).includes(qn));
 
   if (!fundo) {
-    renderHint('🔍', `Nenhum fundo encontrado para "${query}"`, 'Tente um trecho do nome. A busca ignora acentos e maiúsculas/minúsculas.');
+    renderHint('<svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>', `Nenhum fundo encontrado para "${query}"`, 'Tente um trecho do nome. A busca ignora acentos e maiúsculas/minúsculas.');
     return;
   }
 
@@ -503,11 +505,11 @@ function renderResult(fundo, clientIds) {
   area.innerHTML = `
     <div class="result-header-row">
       <div class="result-fundo-name">${escHtml(fundo)}</div>
-      <div class="result-count-pill">👤 ${clientIds.length} cliente${clientIds.length!==1?'s':''}</div>
-      <button class="btn-export" id="btnExport">⬇ Exportar Excel</button>
+      <div class="result-count-pill">${clientIds.length} cliente${clientIds.length!==1?'s':''}</div>
+      <button class="btn-export" id="btnExport">Exportar Excel</button>
     </div>
     ${clientIds.length === 0
-      ? '<div class="empty-hint"><div class="hint-icon">🤷</div><div class="hint-title">Nenhum cliente encontrado para este fundo.</div></div>'
+      ? '<div class="empty-hint"><div class="hint-icon"><svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><line x1="18" y1="8" x2="23" y2="13"></line><line x1="23" y1="8" x2="18" y2="13"></line></svg></div><div class="hint-title">Nenhum cliente encontrado para este fundo.</div></div>'
       : `<div class="scroll-table">
           <table>
             <thead><tr><th style="width:40px">#</th><th>Cliente</th></tr></thead>
@@ -573,10 +575,10 @@ function renderHint(icon, title, sub) {
 
 function updateHint() {
   if (!fundoData.size) {
-    renderHint('📂', 'Carregue os dois arquivos para começar',
+    renderHint('<svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>', 'Carregue os dois arquivos para começar',
       '1. Relatório Posições → aba fundos_investimentos (colunas ClientId e Asset)\n2. Base de Clientes → colunas de código e nome\nDepois digite o nome do fundo e pressione Enter.');
   } else {
-    renderHint('🔍', 'Digite o nome do fundo acima',
+    renderHint('<svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>', 'Digite o nome do fundo acima',
       `Base carregada com ${allFundos.length} fundos. Use as setas ↑↓ para navegar nas sugestões.`);
   }
 }
